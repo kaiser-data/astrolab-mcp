@@ -16,7 +16,8 @@
   "scripts": {
     "start": "node bin/astrolab-mcp.mjs",
     "test": "node test/test.mjs",
-    "test:live": "node test/test.mjs --live"
+    "test:live": "node test/test.mjs --live",
+    "test:quality": "node test/quality.mjs"
   },
   "keywords": [
     "mcp",
