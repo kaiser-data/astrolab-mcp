@@ -10,7 +10,8 @@ export const SERVER_INFO = { name: 'astrolab', title: 'GitHub Astrolab', version
 const err = (id, code, message) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
 const ok = (id, result) => ({ jsonrpc: '2.0', id, result });
 
-export function createMcpServer({ getIndex, readGuide }) {
+export function createMcpServer({ getIndex, readGuide, fetch = globalThis.fetch, githubToken = null }) {
+  const ctx = { fetch, githubToken };
   async function one(msg) {
     if (!msg || typeof msg !== 'object' || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string') {
       return err(msg?.id, -32600, 'Invalid Request');
@@ -42,7 +43,7 @@ export function createMcpServer({ getIndex, readGuide }) {
           if (!tool) return err(id, -32602, `Unknown tool: ${params.name}`);
           const index = await getIndex();
           try {
-            const result = await tool.run(index, readGuide, params.arguments || {});
+            const result = await tool.run(index, readGuide, params.arguments || {}, ctx);
             const text = typeof result.text === 'string' && Object.keys(result).length === 1 ? result.text : JSON.stringify(result);
             return ok(id, { content: [{ type: 'text', text }], isError: false });
           } catch (e) {
