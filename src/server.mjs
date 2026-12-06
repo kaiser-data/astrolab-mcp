@@ -5,7 +5,7 @@
 import { TOOLS, instructionsFor } from './tools.mjs';
 
 export const SUPPORTED_PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-export const SERVER_INFO = { name: 'astrolab', title: 'GitHub Astrolab', version: '1.0.0' };
+export const SERVER_INFO = { name: 'astrolab', title: 'GitHub Astrolab', version: '0.1.0' };
 
 const err = (id, code, message) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
 const ok = (id, result) => ({ jsonrpc: '2.0', id, result });
