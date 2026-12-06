@@ -184,10 +184,15 @@ const brief = (r) => ({
   url: repoUrl(r),
 });
 
+// The part of a description before it says what the repo does or uses.
+const HEAD_END = / (?:that|which|using|uses|with|for|via|by|built on|powered by|on top of)\b|[.;(]/;
+const descHead = (desc) => desc.split(HEAD_END)[0];
+
 // ---- Tools ------------------------------------------------------------------
 function searchRepos(index, { query, lifecycle, language, min_health, limit = 10 }) {
   const q = tokens(query);
   if (!q.length) throw new Error('query needs at least one meaningful word');
+  const phrase = q.join(' ');
   const life = lifecycle ? new Set([].concat(lifecycle).map((s) => s.toLowerCase())) : null;
   const scored = [];
   for (const r of index.repos) {
@@ -209,6 +214,9 @@ function searchRepos(index, { query, lifecycle, language, min_health, limit = 10
       score += s;
     }
     if (!score) continue;
+    // "A fast vector database" names what the repo is; "a plugin that … using a
+    // vector database" only names a dependency. Reward the phrase in the head.
+    if (phrase && descHead(desc).includes(phrase)) score += 6;
     const coverage = matched / q.length;
     score = score * coverage * coverage * (1 + 0.08 * Math.log10(r.stars + 1)) + (r.health || 0) / 100;
     scored.push([score, r]);

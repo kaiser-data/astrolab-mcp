@@ -27,6 +27,18 @@ const rows = parseTaskRankings('| Task | 🥇 First pick | 🥈 Second |\n|---|-
 ok('parses picks incl. links', rows[0]?.picks.map((p) => p.name).join(',') === 'foo/bar,baz/qux', JSON.stringify(rows));
 ok('"Start with" tables count', parseTaskRankings('| If you want… | Start with | Why |\n|---|---|---|\n| RAG | `a/b` or `c/d` | ok |\n')[0]?.picks.length === 2);
 
+{
+  // A repo that IS a vector database beats one that merely uses one (and tags it).
+  const search = TOOLS.find((t) => t.name === 'search_repos');
+  const mk = (full_name, stars, topics, description) => ({ full_name, stars, topics, description, lifecycle: 'Hot', health: 80, language: 'X', guides: [] });
+  const idx = { repos: [
+    mk('tickernelz/opencode-mem', 1920, ['memory', 'vector-database'], 'OpenCode plugin that gives coding agents persistent memory using local vector database'),
+    mk('alibaba/zvec', 16322, ['rag', 'hnsw'], 'A lightweight, lightning-fast, in-process vector database'),
+  ] };
+  const top = search.run(idx, null, { query: 'vector database' }).results[0]?.full_name;
+  ok('search_repos: "is a X" beats "uses X"', top === 'alibaba/zvec', top);
+}
+
 ok('word forms share a stem', stem('tune') === stem('tuning') && stem('orchestrate') === stem('orchestration') && stem('extract') === stem('extraction'));
 ok('abbreviations match their long form', terms('speech recognition').has('stt') && terms('On-device STT').has('stt'));
 const healthy = { lifecycle: 'Hot', health: 80, bus_factor: 1, days_since_push: 2, license: 'MIT' };
