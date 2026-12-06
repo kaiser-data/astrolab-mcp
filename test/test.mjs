@@ -6,9 +6,9 @@ import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { parseTaskRankings, normaliseRepoRef, assessRisk, stem, terms } from '../src/tools.mjs';
+import { parseTaskRankings, normaliseRepoRef, assessRisk, stem, terms, parseManifest, githubRepoFromUrl, TOOLS } from '../src/tools.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LIVE = process.argv.includes('--live');
@@ -32,6 +32,57 @@ ok('abbreviations match their long form', terms('speech recognition').has('stt')
 const healthy = { lifecycle: 'Hot', health: 80, bus_factor: 1, days_since_push: 2, license: 'MIT' };
 ok('bus factor 1 is a note, not a verdict', assessRisk(healthy).verdict === 'ok' && assessRisk(healthy).notes.length === 1);
 ok('declining is still caution', assessRisk({ ...healthy, lifecycle: 'Declining' }).verdict === 'caution');
+
+console.log('== Dependencies: manifests and registries (fake network) ==');
+const pj = parseManifest(JSON.stringify({ dependencies: { 'react-dom': '^19' }, devDependencies: { '@vitejs/plugin-react': '^6' } }));
+ok('package.json → npm names', pj.ecosystem === 'npm' && pj.names.join() === 'react-dom,@vitejs/plugin-react');
+const rq = parseManifest('# c\nrequests>=2\nPyYAML==6.0  # pinned\n-r other.txt\nhttpx[http2]\n');
+ok('requirements.txt → names', rq.ecosystem === 'pypi' && rq.names.join() === 'requests,PyYAML,httpx', rq.names.join());
+const pp = parseManifest('[project]\ndependencies = [\n  "fastapi>=0.1",\n  "httpx[http2]",\n]\n[tool.poetry.dependencies]\npython = "^3.11"\nqdrant-client = "^1"\n');
+ok('pyproject.toml → names, extras kept intact', pp.names.join() === 'fastapi,httpx,qdrant-client', pp.names.join());
+ok('repo from npm URL forms', githubRepoFromUrl('git+https://github.com/react/react.git') === 'react/react' && githubRepoFromUrl('github:a/b') === 'a/b');
+
+const fixtureIndex = JSON.parse(readFileSync(join(root, 'test/fixture/public/data/agent-index.json'), 'utf8'));
+const REG = {
+  'https://registry.npmjs.org/docling-js/latest': { name: 'docling-js', version: '1.0.0', repository: { url: 'git+https://github.com/docling-project/docling.git' } },
+  'https://registry.npmjs.org/old-thing/latest': { name: 'old-thing', version: '0.1.0', repository: 'github:someone/old-thing', deprecated: 'use new-thing' },
+  'https://registry.npmjs.org/@scope%2Fpkg/latest': { name: '@scope/pkg', version: '2.0.0', repository: { url: 'https://github.com/scope/pkg' } },
+  'https://registry.npmjs.org/twice/latest': { name: 'twice', version: '1.0.0', repository: 'github:js/twice' },
+  'https://pypi.org/pypi/twice/json': { info: { name: 'twice', version: '1', project_urls: { Source: 'https://github.com/py/twice' } }, urls: [] },
+  'https://pypi.org/pypi/qdrant-client/json': { info: { name: 'qdrant-client', version: '1', project_urls: { Source: 'https://github.com/qdrant/qdrant' } }, urls: [{ upload_time: '2026-11-01T00:00:00' }] },
+  'https://pypi.org/pypi/dusty/json': { info: { name: 'dusty', version: '0.9', home_page: 'https://github.com/x/dusty', classifiers: [] }, urls: [{ upload_time: '2015-06-02T09:12:36' }] },
+  'https://pypi.org/pypi/sleepy/json': { info: { name: 'sleepy', version: '1', classifiers: ['Development Status :: 7 - Inactive'] }, urls: [] },
+};
+const seen = [];
+const fakeFetch = async (url) => {
+  seen.push(url);
+  if (url.startsWith('https://registry.npmjs.org/boom')) throw new Error('network down');
+  const body = REG[url];
+  return { ok: !!body, status: body ? 200 : 404, json: async () => body };
+};
+const deps = TOOLS.find((t) => t.name === 'check_dependencies');
+const run = (args) => deps.run(fixtureIndex, null, args, { fetch: fakeFetch });
+const byQuery = (r) => Object.fromEntries(r.results.map((x) => [x.query, x]));
+
+let r = byQuery(await run({ repos: ['docling-js', 'old-thing', '@scope/pkg', 'qdrant/qdrant', 'twice', 'nope-404', 'boom'], ecosystem: undefined }));
+ok('npm name → curated repo', r['docling-js'].full_name === 'docling-project/docling' && r['docling-js'].registry?.ecosystem === 'npm');
+ok('deprecated on npm → avoid', r['old-thing'].status === 'avoid' && r['old-thing'].curated === false);
+ok('scoped package → npm, not owner/repo', r['@scope/pkg'].full_name === 'scope/pkg' && r['@scope/pkg'].registry?.ecosystem === 'npm', JSON.stringify(r['@scope/pkg']));
+ok('owner/repo stays a repo (no registry call)', r['qdrant/qdrant'].status === 'ok' && !seen.some((u) => u.includes('qdrant%2F')));
+ok('on npm and PyPI, neither curated → ambiguous', r.twice.status === 'ambiguous' && r.twice.candidates.length === 2);
+ok('unknown everywhere → not_in_collection', r['nope-404'].status === 'not_in_collection');
+ok('network failure → not_checked, call still succeeds', r.boom.status === 'not_checked', JSON.stringify(r.boom));
+
+const m = await run({ manifest: 'qdrant-client>=1\ndusty\nsleepy\n' });
+r = byQuery(m);
+ok('manifest sets the ecosystem', m.manifest?.ecosystem === 'pypi' && r['qdrant-client'].full_name === 'qdrant/qdrant');
+ok('no release in 2 years → caution', r.dusty.status === 'caution' && /no release/.test(r.dusty.flags[0]));
+ok('PyPI "Inactive" → avoid', r.sleepy.status === 'avoid');
+ok('no GitHub call without a token', !seen.some((u) => u.includes('api.github.com')));
+ok('versions are ignored in names', byQuery(await run({ repos: ['npm:docling-js@1.2.3'] }))['npm:docling-js@1.2.3'].full_name === 'docling-project/docling');
+let threw = '';
+try { await run({ repos: 'qdrant/qdrant' }); } catch (e) { threw = e.message; }
+ok('repos as a string → clear error', /array/.test(threw));
 
 function session(env) {
   const child = spawn(process.execPath, [join(root, 'bin/astrolab-mcp.mjs')], {

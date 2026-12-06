@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Astrolab MCP server over stdio.
 //   npx -y github:kaiser-data/astrolab-mcp
-// Env: ASTROLAB_DIR (local star-astrolab checkout), ASTROLAB_URL, ASTROLAB_CACHE_HOURS.
+// Env: ASTROLAB_DIR (local star-astrolab checkout), ASTROLAB_URL, ASTROLAB_CACHE_HOURS,
+//      ASTROLAB_GITHUB_TOKEN or GITHUB_TOKEN (optional live GitHub checks).
 
 import { createInterface } from 'node:readline';
 import { createMcpServer } from '../src/server.mjs';
@@ -18,7 +19,10 @@ try {
 }
 log(`serving from ${source.describe}`);
 
-const server = createMcpServer(source);
+// Optional: live GitHub checks for dependencies Astrolab doesn't curate.
+const githubToken = process.env.ASTROLAB_GITHUB_TOKEN || process.env.GITHUB_TOKEN || null;
+if (githubToken) log('GitHub token found: dependencies outside the collection get live GitHub checks');
+const server = createMcpServer({ ...source, githubToken });
 const send = (msg) => process.stdout.write(JSON.stringify(msg) + '\n');
 
 createInterface({ input: process.stdin, crlfDelay: Infinity }).on('line', async (line) => {
