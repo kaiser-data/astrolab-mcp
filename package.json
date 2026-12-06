@@ -1,0 +1,35 @@
+{
+  "name": "astrolab-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for GitHub Astrolab: find the best open-source tool for a task and check dependencies for maintenance risk, from ~3,000 hand-curated repos and 37 field guides",
+  "type": "module",
+  "bin": {
+    "astrolab-mcp": "bin/astrolab-mcp.mjs"
+  },
+  "files": [
+    "bin",
+    "src"
+  ],
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "start": "node bin/astrolab-mcp.mjs",
+    "test": "node test/test.mjs",
+    "test:live": "node test/test.mjs --live"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "github",
+    "open-source",
+    "dependencies",
+    "agents"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kaiser-data/astrolab-mcp.git"
+  },
+  "homepage": "https://star-astrolab.vercel.app",
+  "license": "MIT"
+}

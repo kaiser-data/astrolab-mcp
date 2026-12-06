@@ -1,0 +1,219 @@
+{
+ "version": 1,
+ "site": "https://example.invalid",
+ "computed_at": "2026-12-06T19:52:30.211Z",
+ "counts": {
+  "repos": 6,
+  "links": 0,
+  "communities": 0,
+  "guides": 1,
+  "tasks": 1
+ },
+ "repos": [
+  {
+   "full_name": "ORB-HD/deface",
+   "description": "Video anonymization by face detection",
+   "stars": 1652,
+   "language": "Python",
+   "topics": [
+    "face-detection",
+    "video-anonymization",
+    "human-faces",
+    "video-processing"
+   ],
+   "lifecycle": "Abandoned",
+   "health": 4,
+   "bus_factor": 0,
+   "commits_90d": 0,
+   "authors_90d": 0,
+   "days_since_push": 784,
+   "stars_30d_est": 1,
+   "license": "MIT",
+   "archived": false,
+   "top_author_share": 0,
+   "community": 15,
+   "related": [],
+   "guides": []
+  },
+  {
+   "full_name": "langchain-ai/langchain",
+   "description": "The agent engineering platform.",
+   "stars": 150360,
+   "language": "Python",
+   "topics": [
+    "ai",
+    "anthropic",
+    "gemini",
+    "langchain",
+    "llm",
+    "openai",
+    "python",
+    "agents"
+   ],
+   "lifecycle": "Classic",
+   "health": 89,
+   "bus_factor": 3,
+   "commits_90d": 599,
+   "authors_90d": 16,
+   "days_since_push": 3,
+   "stars_30d_est": 3730,
+   "license": "MIT",
+   "archived": false,
+   "top_author_share": 0.35,
+   "community": 18,
+   "related": [],
+   "guides": []
+  },
+  {
+   "full_name": "brainlid/langchain",
+   "description": "Elixir implementation of a LangChain style framework that lets Elixir projects integrate with and leverage LLMs.",
+   "stars": 1218,
+   "language": "Elixir",
+   "topics": [
+    "chatgpt",
+    "elixir",
+    "langchain",
+    "llm",
+    "ai",
+    "anthropic",
+    "bumblebee",
+    "claude-ai"
+   ],
+   "lifecycle": "Classic",
+   "health": 74,
+   "bus_factor": 1,
+   "commits_90d": 60,
+   "authors_90d": 8,
+   "days_since_push": 7,
+   "stars_30d_est": 37,
+   "license": "NOASSERTION",
+   "archived": false,
+   "top_author_share": 0.8,
+   "community": 5,
+   "related": [],
+   "guides": []
+  },
+  {
+   "full_name": "opendatalab/MinerU",
+   "description": "Transforms complex documents like PDFs and Office docs into LLM-ready markdown/JSON for your Agentic workflows.",
+   "stars": 84697,
+   "language": "Python",
+   "topics": [
+    "extract-data",
+    "layout-analysis",
+    "ocr",
+    "parser",
+    "pdf",
+    "pdf-converter",
+    "python",
+    "document-analysis"
+   ],
+   "lifecycle": "Mature",
+   "health": 80,
+   "bus_factor": 1,
+   "commits_90d": 711,
+   "authors_90d": 7,
+   "days_since_push": 3,
+   "stars_30d_est": 4396,
+   "license": "NOASSERTION",
+   "archived": false,
+   "top_author_share": 0.91,
+   "community": 41,
+   "related": [],
+   "guides": [
+    "demo-guide"
+   ]
+  },
+  {
+   "full_name": "qdrant/qdrant",
+   "description": "Qdrant - High-performance, massive-scale Vector Database and Vector Search Engine for the next generation of AI. Also available in the cloud https://cloud.qdrant.io/",
+   "stars": 35877,
+   "language": "Rust",
+   "topics": [
+    "neural-network",
+    "search-engine",
+    "knn-algorithm",
+    "hnsw",
+    "vector-search",
+    "nearest-neighbor-search",
+    "image-search",
+    "embeddings-similarity"
+   ],
+   "lifecycle": "Classic",
+   "health": 87,
+   "bus_factor": 3,
+   "commits_90d": 658,
+   "authors_90d": 19,
+   "days_since_push": 3,
+   "stars_30d_est": 565,
+   "license": "Apache-2.0",
+   "archived": false,
+   "top_author_share": 0.28,
+   "community": 23,
+   "related": [],
+   "guides": []
+  },
+  {
+   "full_name": "docling-project/docling",
+   "description": "Get your documents ready for gen AI",
+   "stars": 71405,
+   "language": "Python",
+   "topics": [
+    "ai",
+    "convert",
+    "documents",
+    "pdf",
+    "tables",
+    "document-parser",
+    "document-parsing",
+    "docx"
+   ],
+   "lifecycle": "Mature",
+   "health": 97,
+   "bus_factor": 11,
+   "commits_90d": 652,
+   "authors_90d": 50,
+   "days_since_push": 3,
+   "stars_30d_est": 4258,
+   "license": "MIT",
+   "archived": false,
+   "top_author_share": 0.18,
+   "community": 41,
+   "related": [],
+   "guides": [
+    "demo-guide"
+   ]
+  }
+ ],
+ "communities": [],
+ "guides": [
+  {
+   "slug": "demo-guide",
+   "title": "Demo Guide — Document Extraction",
+   "category": "Docs",
+   "summary": "Extract text and tables from PDFs.",
+   "tool_count": 2,
+   "top_tools": [
+    "docling-project/docling"
+   ],
+   "url": "https://example.invalid/reports/demo-guide.md"
+  }
+ ],
+ "tasks": [
+  {
+   "guide": "demo-guide",
+   "section": "Task rankings: which tool for which job",
+   "task": "Extract tables from PDF documents",
+   "picks": [
+    {
+     "name": "docling",
+     "why": "layout model"
+    },
+    {
+     "name": "MinerU"
+    }
+   ],
+   "note": "Tables survive best."
+  }
+ ]
+}

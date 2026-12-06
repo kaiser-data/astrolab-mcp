@@ -1,0 +1,91 @@
+# astrolab-mcp
+
+An MCP server that gives your agent [GitHub Astrolab](https://star-astrolab.vercel.app):
+about 3,000 hand-curated open-source repos, each scored for health and lifecycle, plus
+37 field guides that rank the best tool for each job.
+
+Your agent can then **pick a library from vetted options** instead of guessing repo
+names, and **check a dependency list for maintenance risk** before you add it.
+
+```text
+> which library should I use to extract tables from PDFs?
+
+find_tool → 🥇 docling-project/docling   health 97, Mature, ok
+            🥈 opendatalab/MinerU        health 80, Mature, caution (bus factor 1)
+            source: Document Extraction guide, "Tables & financial documents"
+```
+
+## Install
+
+**Hosted (no install).** Use this URL as a remote MCP server:
+`https://star-astrolab.vercel.app/api/mcp`
+
+```bash
+claude mcp add --transport http astrolab https://star-astrolab.vercel.app/api/mcp
+```
+
+In Claude.ai or Claude Desktop: Settings → Connectors → Add custom connector → paste the URL.
+
+**Local (stdio, Node 18.17+).**
+
+```bash
+claude mcp add astrolab -- npx -y github:kaiser-data/astrolab-mcp
+```
+
+Other clients (Cursor, Windsurf, Claude Desktop config):
+
+```json
+{
+  "mcpServers": {
+    "astrolab": { "command": "npx", "args": ["-y", "github:kaiser-data/astrolab-mcp"] }
+  }
+}
+```
+
+## Tools
+
+All tools are read-only and take no key.
+
+| Tool | What your agent gets |
+|---|---|
+| `find_tool` | Ranked first, second and third picks for a job, from the guides' ranking tables, with live health and risk for each pick |
+| `check_dependencies` | `ok` / `caution` / `avoid` for up to 100 repos (lifecycle, health, bus factor, last push, license, archived), plus healthier alternatives for risky ones |
+| `get_repo` | One repo's metrics, risk verdict, most similar repos and the guides that cover it |
+| `search_repos` | Keyword search with lifecycle, language and minimum-health filters |
+| `list_guides` | All field guides with category, summary and top tools |
+| `get_guide` | A guide's outline first, then one section at a time |
+
+A repo that isn't in Astrolab is reported as `not_in_collection`. That means
+nobody vetted it here; it says nothing about its quality.
+
+## Configuration
+
+| Env var | Default | Effect |
+|---|---|---|
+| `ASTROLAB_DIR` | unset | Read a local [star-astrolab](https://github.com/kaiser-data/star-astrolab) checkout instead of the site (offline; sees unpublished changes) |
+| `ASTROLAB_URL` | `https://star-astrolab.vercel.app` | Site to fetch the data from |
+| `ASTROLAB_CACHE_HOURS` | `12` | How long the downloaded index (~2 MB) is reused. If the site is down, the cached copy is used. |
+| `ASTROLAB_CACHE_DIR` | `~/.cache/astrolab-mcp` | Where the index is cached |
+
+## How it works
+
+The data comes from star-astrolab, which refreshes it weekly and publishes
+`/data/agent-index.json` and `/reports/<slug>.md`. This server downloads the index
+once, caches it, and fetches guides when a tool asks for one. It makes no LLM
+calls and sends nothing about your queries anywhere: the only requests are those
+two kinds of downloads.
+
+`src/tools.mjs` is the source of truth for the tool logic. star-astrolab vendors
+a copy of it for the hosted `/api/mcp` endpoint, so change it here and copy it
+over.
+
+## Development
+
+```bash
+npm test            # offline, against test/fixture
+npm run test:live   # also hits the live site
+```
+
+## License
+
+MIT. The data and guides come from [star-astrolab](https://github.com/kaiser-data/star-astrolab) (MIT).
