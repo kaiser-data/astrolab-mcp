@@ -4,7 +4,7 @@
 // No I/O here: callers pass the parsed index and a readGuide(slug) -> markdown|null (or a Promise of it).
 
 const STOP = new Set(
-  'a an and are as at be best by can do for from good how i in into is it me my need of on or pick quick should the to tool tools use using want what which with without you your'.split(' '),
+  'a about all also am an and any are as at be been before best but by can could do does each else every find for from get give good has have help how i if in into is it its just let like make me more most my need new no not of off on one only or other our out over pick please quick should so some something such than that the their them then there these they this to too tool tools up use used uses using very want was way we what when where which while who will with without would you your'.split(' '),
 );
 
 export function tokens(text) {
@@ -15,11 +15,39 @@ export function tokens(text) {
     .filter((t) => t.length >= 2 && !STOP.has(t));
 }
 
-const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// Light suffix stemmer, applied to queries and rows alike:
+// tune/tuning → tun, orchestrate/orchestrator → orchestr, extract/extraction → extract.
+export function stem(t) {
+  if (t.length <= 3 || /[^a-z]/.test(t)) return t;
+  let w = t.replace(/ies$/, 'y').replace(/([^s])s$/, '$1');
+  for (const suffix of ['ation', 'ator', 'ating', 'ated', 'ate', 'ing', 'ed', 'er']) {
+    if (w.endsWith(suffix) && w.length - suffix.length >= 3) { w = w.slice(0, -suffix.length); break; }
+  }
+  return w.replace(/([st])ion$/, '$1').replace(/([bdgklmnprt])\1$/, '$1').replace(/(?<=..)e$/, '');
+}
 
-// Crude stemmer for substring matching: "agents"→"agent", "evaluation"/"evaluate"→"evalua".
-export const stem = (t) => t.replace(/(ies)$/, 'y').replace(/(?<=[a-z]{3})s$/, '').slice(0, 6);
-const GENERIC = new Set(['agent', 'ai', 'llm', 'llms', 'code', 'open', 'source', 'data', 'app', 'local', 'run', 'build', 'model', 'self'].map(stem));
+// Different words for the same thing. Each phrase is read as the group's first entry.
+const VOCABULARY = [
+  ['stt', 'speech to text', 'speech recognition', 'voice recognition', 'asr', 'transcription', 'transcribe', 'transcript', 'transcripts'],
+  ['tts', 'text to speech', 'speech synthesis', 'voice synthesis'],
+  ['vectordb', 'vector database', 'vector databases', 'vector db', 'vector dbs', 'vector store', 'vector stores'],
+  ['finetune', 'fine tune', 'fine tuned', 'fine tuning', 'finetuning', 'lora', 'qlora', 'sft'],
+  ['selfhost', 'self host', 'self hosted', 'self hosting', 'on premise', 'on prem'],
+  ['pii', 'personal data', 'personal information', 'personally identifiable'],
+  ['anonymize', 'anonymise', 'pseudonymize', 'pseudonymise', 'redact', 'deidentify', 'de identify'],
+  ['evaluate', 'eval', 'evals'],
+  ['kubernetes', 'k8s'],
+  ['server', 'vps'],
+];
+const PHRASES = VOCABULARY.flatMap(([to, ...from]) => from.map((f) => [f, to])).sort((x, y) => y[0].length - x[0].length)
+  .map(([f, to]) => [new RegExp(`(?<![a-z0-9])${f}(?![a-z0-9])`, 'g'), ` ${to} `]);
+
+// Text → set of comparable terms.
+export function terms(text) {
+  let t = stripMd(text).toLowerCase().replace(/[-_/]+/g, ' ');
+  for (const [re, to] of PHRASES) t = t.replace(re, to);
+  return new Set(tokens(t).map(stem));
+}
 
 // Column headers that hold recommended tools: "🥇 First pick", "Pick", "Start with", "Use".
 const PICK_HEADER = /pick|🥇|🥈|🥉|^start with|^use$|^recommended|^choose/i;
@@ -134,11 +162,12 @@ export function assessRisk(r) {
   if (r.lifecycle === 'Abandoned') flags.push(['avoid', 'lifecycle: Abandoned']);
   if (r.lifecycle === 'Declining') flags.push(['caution', 'lifecycle: Declining']);
   if (r.health != null && r.health < 35) flags.push(['caution', `low health score (${r.health}/100)`]);
-  if (r.bus_factor != null && r.bus_factor <= 1) flags.push(['caution', 'bus factor 1 (one maintainer does most of the work)']);
   if (r.days_since_push != null && r.days_since_push > 365) flags.push(['caution', `no push for ${r.days_since_push} days`]);
   if (!r.license) flags.push(['caution', 'no license detected']);
   const verdict = flags.some((f) => f[0] === 'avoid') ? 'avoid' : flags.length ? 'caution' : 'ok';
-  return { verdict, flags: flags.map((f) => f[1]) };
+  // True for about three quarters of the collection, so it informs but never decides.
+  const notes = r.bus_factor != null && r.bus_factor <= 1 ? ['bus factor 1 (one person does most of the recent work)'] : [];
+  return { verdict, flags: flags.map((f) => f[1]), notes };
 }
 
 const repoUrl = (r) => `https://github.com/${r.full_name}`;
@@ -241,6 +270,7 @@ function checkDependencies(index, { repos }) {
       days_since_push: r.days_since_push,
       license: r.license,
       flags: risk.flags,
+      notes: risk.notes,
     };
     if (risk.verdict !== 'ok') {
       const { byName } = lookup(index);
@@ -257,61 +287,94 @@ function checkDependencies(index, { repos }) {
   return { summary, results };
 }
 
-function findTool(index, { task, limit = 5 }) {
-  const q = [...new Set(tokens(task).map(stem))];
-  if (!q.length) throw new Error('task needs at least one meaningful word');
-  const { guides, byName, byShort } = lookup(index);
-  // Per field: which query stems occur in it. Generic words count half, so
-  // "agent" alone never carries a match.
-  // Long words match by stem prefix ("evaluate" ~ "evaluation"); short ones only as
-  // whole words with a plural/verb ending, so "term" never matches "terminal".
-  const res = new Map(q.map((s) => [s, new RegExp(s.length >= 6 ? `\\b${esc(s)}` : `\\b${esc(s)}(s|es|ed|ing)?\\b`)]));
-  const hits = (text) => {
-    const t = String(text || '').toLowerCase();
-    return q.filter((s) => res.get(s).test(t));
+// A guide's pick name → the repo it means, preferring repos that guide covers.
+function resolvePick(index, row, pick) {
+  const { byName, byShort } = lookup(index);
+  const exact = byName.get(pick.name.toLowerCase());
+  if (exact || pick.name.includes('/')) return exact || null;
+  const c = byShort.get(pick.name.toLowerCase()) || [];
+  return c.find((x) => x.guides.includes(row.guide)) || (c.length === 1 ? c[0] : null);
+}
+
+// Chosen on the dev questions in test/questions.json.
+const MIN_COVERAGE = 0.45;
+const MIN_RELATIVE = 0.35;
+
+// Term sets per ranking row and guide, plus how rare each term is. Built once per index.
+const matcherCache = new WeakMap();
+function matcher(index) {
+  let m = matcherCache.get(index);
+  if (m) return m;
+  const { guides } = lookup(index);
+  const guideTerms = new Map(index.guides.map((g) => [g.slug, { name: terms(`${g.slug} ${g.title}`), summary: terms(g.summary) }]));
+  const none = { name: new Set(), summary: new Set() };
+  const rows = index.tasks.map((row) => {
+    const g = guideTerms.get(row.guide) || none;
+    const detail = terms(`${row.section} ${row.picks.map((p) => `${p.name} ${p.why || ''}`).join(' ')} ${row.note || ''}`);
+    // What the recommended repos say about themselves: catches wording the guide doesn't use.
+    const repos = row.picks.map((p) => resolvePick(index, row, p)).filter(Boolean);
+    const about = terms(repos.map((r) => `${r.description} ${r.topics.join(' ')}`).join(' '));
+    return { row, fields: [[terms(row.task), 4], [g.name, 2], [detail, 1], [about, 0.75], [g.summary, 0.5]] };
+  });
+  const df = new Map();
+  for (const { fields } of rows) {
+    for (const t of new Set(fields.flatMap(([set]) => [...set]))) df.set(t, (df.get(t) || 0) + 1);
+  }
+  m = {
+    rows,
+    guides: [...guides.values()].map((guide) => {
+      const g = guideTerms.get(guide.slug);
+      const tasks = new Set(rows.filter((r) => r.row.guide === guide.slug).flatMap((r) => [...r.fields[0][0]]));
+      return { guide, fields: [[g.name, 4], [g.summary, 1], [tasks, 1]] };
+    }),
+    idf: (t) => Math.log(1 + rows.length / (1 + (df.get(t) || 0))),
   };
-  const weight = (list) => list.reduce((a, s) => a + (GENERIC.has(s) ? 0.5 : 1), 0);
-  const need = weight(q);
-  const rows = index.tasks
-    .map((row) => {
-      const g = guides.get(row.guide);
-      const fields = [
-        [hits(row.task), 4],
-        [hits(row.section), 1],
-        [hits(`${g?.title} ${g?.summary}`), 2],
-        [hits(row.picks.map((p) => `${p.name} ${p.why || ''}`).join(' ') + ' ' + (row.note || '')), 1],
-      ];
-      const covered = new Set(fields.flatMap(([h]) => h));
-      const coverage = weight([...covered]) / need;
-      const score = fields.reduce((a, [h, w]) => a + weight(h) * w, 0) * coverage;
-      return [coverage, score, row];
-    })
-    // Most of the query must be about this row; a lone shared word is noise.
-    .filter(([cov, s]) => s > 0 && cov >= (q.length <= 2 ? 0.99 : 0.6))
-    .sort((x, y) => y[1] - x[1]);
+  matcherCache.set(index, m);
+  return m;
+}
+
+function findTool(index, { task, limit = 5 }) {
+  const q = [...terms(task)];
+  if (!q.length) throw new Error('task needs at least one meaningful word');
+  const { guides } = lookup(index);
+  const m = matcher(index);
+  const need = q.reduce((sum, t) => sum + m.idf(t), 0);
+  const scoreFields = (fields) => {
+    let score = 0;
+    let covered = 0;
+    for (const t of q) {
+      const w = fields.reduce((sum, [set, weight]) => sum + (set.has(t) ? weight : 0), 0);
+      if (w) covered += m.idf(t);
+      score += w * m.idf(t);
+    }
+    return { score: (score * covered) / need, coverage: covered / need };
+  };
+  const scored = m.rows
+    .map(({ row, fields }) => ({ row, ...scoreFields(fields) }))
+    // Most of what was asked must be about this row. Words no guide knows count
+    // against it, so off-topic questions get no picks instead of bad ones.
+    .filter((x) => x.coverage >= MIN_COVERAGE)
+    .sort((x, y) => y.score - x.score);
+  const rows = scored.filter((x) => x.score >= scored[0].score * MIN_RELATIVE).map((x) => x.row);
 
   const enrich = (row, pick) => {
-    let r = byName.get(pick.name.toLowerCase());
-    if (!r && !pick.name.includes('/')) {
-      const c = byShort.get(pick.name.toLowerCase()) || [];
-      r = c.find((x) => x.guides.includes(row.guide)) || (c.length === 1 ? c[0] : null);
-    }
+    const r = resolvePick(index, row, pick);
     return r
-      ? { ...pick, full_name: r.full_name, stars: r.stars, lifecycle: r.lifecycle, health: r.health, risk: assessRisk(r).verdict, url: repoUrl(r) }
+      ? { ...pick, full_name: r.full_name, stars: r.stars, lifecycle: r.lifecycle, health: r.health, bus_factor: r.bus_factor, risk: assessRisk(r).verdict, url: repoUrl(r) }
       : pick;
   };
 
   const n = Math.min(Math.max(1, limit | 0), 20);
-  const matchingGuides = index.guides
-    .map((g) => [weight(hits(g.slug.replace(/-/g, ' '))) * 3 + weight(hits(g.title)) * 2 + weight(hits(`${g.summary} ${g.category}`)), g])
-    .filter(([s]) => s >= 1)
-    .sort((a, b) => b[0] - a[0])
+  const matchingGuides = m.guides
+    .map(({ guide, fields }) => ({ guide, ...scoreFields(fields) }))
+    .filter((x) => x.coverage >= 0.2)
+    .sort((x, y) => y.score - x.score)
     .slice(0, 3)
-    .map(([, g]) => ({ slug: g.slug, title: g.title, url: g.url }));
+    .map(({ guide: g }) => ({ slug: g.slug, title: g.title, url: g.url }));
 
   return {
     task,
-    rankings: rows.slice(0, n).map(([, , row]) => ({
+    rankings: rows.slice(0, n).map((row) => ({
       task: row.task,
       guide: row.guide,
       guide_title: guides.get(row.guide)?.title,
@@ -321,14 +384,20 @@ function findTool(index, { task, limit = 5 }) {
       ...(row.note ? { note: row.note } : {}),
     })),
     related_guides: matchingGuides,
-    ...hintFor(rows, matchingGuides),
+    ...hintFor(index, rows, matchingGuides),
   };
 }
 
-function hintFor(rows, matchingGuides) {
-  if (!rows.length) return { hint: 'No ranked task matched. Read a related guide with get_guide, or try search_repos.' };
+function hintFor(index, rows, matchingGuides) {
+  if (!rows.length) {
+    // The caller is a language model: it can judge from the titles what word matching missed.
+    return {
+      hint: 'No ranked task matched these words. If a guide below covers the topic, read it with get_guide (try section "task rankings" or "which one"), or call find_tool again with the usual technical term. Otherwise try search_repos. If nothing fits, Astrolab does not cover this.',
+      all_guides: Object.fromEntries(index.guides.map((g) => [g.slug, g.title])),
+    };
+  }
   const top = matchingGuides[0];
-  if (top && !rows.slice(0, 3).some(([, , r]) => r.guide === top.slug)) {
+  if (top && !rows.slice(0, 3).some((r) => r.guide === top.slug)) {
     return { hint: `The closest guide, "${top.slug}", has no ranked row for this. Check it with get_guide before relying on rankings from other guides.` };
   }
   return {};
@@ -397,7 +466,7 @@ export const TOOLS = [
     name: 'check_dependencies',
     title: 'Check repos for maintenance risk',
     description:
-      'Verdict (ok / caution / avoid) for each repo in a list, from lifecycle stage, health score, bus factor, last push, license and archived status, with healthier alternatives for risky ones. Accepts owner/name, GitHub URLs or bare repo names. Use before adding dependencies.',
+      'Verdict (ok / caution / avoid) for each repo in a list, from lifecycle stage, health score, last push, license and archived status, with healthier alternatives for risky ones. A bus factor of 1 is reported under notes but does not change the verdict. Accepts owner/name, GitHub URLs or bare repo names. Use before adding dependencies.',
     inputSchema: {
       type: 'object',
       properties: {

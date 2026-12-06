@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { parseTaskRankings, normaliseRepoRef } from '../src/tools.mjs';
+import { parseTaskRankings, normaliseRepoRef, assessRisk, stem, terms } from '../src/tools.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LIVE = process.argv.includes('--live');
@@ -26,6 +26,12 @@ ok('normalise deep URL', normaliseRepoRef('https://github.com/a/b/tree/main/x?y=
 const rows = parseTaskRankings('| Task | 🥇 First pick | 🥈 Second |\n|---|---|---|\n| **Do X** | `foo/bar`: fast | [baz/qux](https://x) |\n');
 ok('parses picks incl. links', rows[0]?.picks.map((p) => p.name).join(',') === 'foo/bar,baz/qux', JSON.stringify(rows));
 ok('"Start with" tables count', parseTaskRankings('| If you want… | Start with | Why |\n|---|---|---|\n| RAG | `a/b` or `c/d` | ok |\n')[0]?.picks.length === 2);
+
+ok('word forms share a stem', stem('tune') === stem('tuning') && stem('orchestrate') === stem('orchestration') && stem('extract') === stem('extraction'));
+ok('abbreviations match their long form', terms('speech recognition').has('stt') && terms('On-device STT').has('stt'));
+const healthy = { lifecycle: 'Hot', health: 80, bus_factor: 1, days_since_push: 2, license: 'MIT' };
+ok('bus factor 1 is a note, not a verdict', assessRisk(healthy).verdict === 'ok' && assessRisk(healthy).notes.length === 1);
+ok('declining is still caution', assessRisk({ ...healthy, lifecycle: 'Declining' }).verdict === 'caution');
 
 function session(env) {
   const child = spawn(process.execPath, [join(root, 'bin/astrolab-mcp.mjs')], {
@@ -67,6 +73,9 @@ try {
   const f = await s.call('find_tool', { task: 'extract tables from PDF' });
   const first = f.data?.rankings?.[0]?.picks?.[0];
   ok('find_tool ranks and enriches', first?.full_name === 'docling-project/docling' && first.health != null, JSON.stringify(first));
+
+  const off = await s.call('find_tool', { task: 'plan a wedding' });
+  ok('off-topic: no picks, but the guide list', off.data?.rankings.length === 0 && off.data.all_guides?.['demo-guide'] != null);
 
   const d = await s.call('check_dependencies', { repos: ['langchain', 'https://github.com/qdrant/qdrant', 'ORB-HD/deface', 'nobody/nothing'] });
   const st = d.data?.results?.map((r) => r.status);

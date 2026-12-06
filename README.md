@@ -11,7 +11,7 @@ names, and **check a dependency list for maintenance risk** before you add it.
 > which library should I use to extract tables from PDFs?
 
 find_tool → 🥇 docling-project/docling   health 97, Mature, ok
-            🥈 opendatalab/MinerU        health 80, Mature, caution (bus factor 1)
+            🥈 opendatalab/MinerU        health 80, Mature, ok (bus factor 1)
             source: Document Extraction guide, "Tables & financial documents"
 ```
 
@@ -48,8 +48,8 @@ All tools are read-only and take no key.
 
 | Tool | What your agent gets |
 |---|---|
-| `find_tool` | Ranked first, second and third picks for a job, from the guides' ranking tables, with live health and risk for each pick |
-| `check_dependencies` | `ok` / `caution` / `avoid` for up to 100 repos (lifecycle, health, bus factor, last push, license, archived), plus healthier alternatives for risky ones |
+| `find_tool` | Ranked first, second and third picks for a job, from the guides' ranking tables, with live health and risk for each pick. If nothing matches well, it returns no picks and lists the guides instead |
+| `check_dependencies` | `ok` / `caution` / `avoid` for up to 100 repos (lifecycle, health, last push, license, archived), plus healthier alternatives for risky ones. Bus factor 1 is a note, not a verdict |
 | `get_repo` | One repo's metrics, risk verdict, most similar repos and the guides that cover it |
 | `search_repos` | Keyword search with lifecycle, language and minimum-health filters |
 | `list_guides` | All field guides with category, summary and top tools |
@@ -84,7 +84,11 @@ over.
 ```bash
 npm test            # offline, against test/fixture
 npm run test:live   # also hits the live site
+npm run test:quality   # scores find_tool on 50 questions; add -- --show for the misses
 ```
+
+`test/questions.json` has a `dev` set to tune on and a `heldout` set that only
+measures. Scores on 2026-12-06: 25/25 and 19/25. Trust the second number.
 
 ## License
 
