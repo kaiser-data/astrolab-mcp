@@ -172,6 +172,19 @@ export function assessRisk(r) {
   return { verdict, flags: flags.map((f) => f[1]), notes };
 }
 
+// Courses and from-scratch repos are read, not depended on. A learning guide lists
+// them as learning: { "owner/name": "finished" | "evolving" }: finished lectures stay
+// good without commits, evolving ones date. Null when the guide doesn't list the repo.
+export function assessLearning(guide, r) {
+  const kind = guide?.learning?.[r.full_name];
+  if (!kind) return null;
+  const stale = r.archived || ['Declining', 'Abandoned'].includes(r.lifecycle) || r.days_since_push > 365;
+  if (!stale) return { verdict: 'ok', note: 'Teaching material, still maintained.' };
+  return kind === 'finished'
+    ? { verdict: 'ok', note: 'Finished teaching material: few or no new commits, still good to learn from. Not meant as a dependency.' }
+    : { verdict: 'caution', note: 'Teaching material that has gone quiet: the concepts hold, but check APIs, versions and prices.' };
+}
+
 const repoUrl = (r) => `https://github.com/${r.full_name}`;
 
 const brief = (r) => ({
@@ -243,12 +256,14 @@ function getRepo(index, { full_name }) {
   const r = hit.repo;
   const { byName, guides } = lookup(index);
   const { related, guides: g, community, ...rest } = r;
+  const learning = g.map((slug) => assessLearning(guides.get(slug), r)).find(Boolean);
   return {
     found: true,
     ...(hit.assumed ? { assumed_from_bare_name: true, other_candidates: hit.candidates.slice(1, 4) } : {}),
     ...rest,
     url: repoUrl(r),
     risk: assessRisk(r),
+    ...(learning ? { as_learning_material: learning } : {}),
     related: related.map(([name, weight]) => {
       const x = byName.get(name.toLowerCase());
       return { full_name: name, similarity: weight, lifecycle: x?.lifecycle, health: x?.health, stars: x?.stars };
@@ -590,8 +605,9 @@ function findTool(index, { task, limit = 5 }) {
 
   const enrich = (row, pick) => {
     const r = resolvePick(index, row, pick);
+    const learning = r && assessLearning(guides.get(row.guide), r);
     return r
-      ? { ...pick, full_name: r.full_name, stars: r.stars, lifecycle: r.lifecycle, health: r.health, bus_factor: r.bus_factor, risk: assessRisk(r).verdict, url: repoUrl(r) }
+      ? { ...pick, full_name: r.full_name, stars: r.stars, lifecycle: r.lifecycle, health: r.health, bus_factor: r.bus_factor, risk: (learning || assessRisk(r)).verdict, ...(learning ? { risk_note: learning.note } : {}), url: repoUrl(r) }
       : pick;
   };
 
@@ -711,7 +727,7 @@ export const TOOLS = [
   {
     name: 'get_repo',
     title: 'Get one repo',
-    description: 'Full metrics for one repo: stars, lifecycle, health, bus factor, activity, license, risk verdict, the most similar repos (alternatives) and the field guides that cover it.',
+    description: 'Full metrics for one repo: stars, lifecycle, health, bus factor, activity, license, risk verdict as a dependency (and as learning material, for courses), the most similar repos (alternatives) and the field guides that cover it.',
     inputSchema: {
       type: 'object',
       properties: { full_name: { type: 'string', description: 'owner/name, a GitHub URL, or a bare repo name' } },
