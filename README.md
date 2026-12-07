@@ -50,7 +50,7 @@ All tools are read-only and take no key.
 |---|---|
 | `find_tool` | Ranked first, second and third picks for a job, from the guides' ranking tables, with live health and risk for each pick. If nothing matches well, it returns no picks and lists the guides instead |
 | `check_dependencies` | Give it a `package.json`, `requirements.txt` or `pyproject.toml` (or a list of package names or repos), and it returns `ok` / `caution` / `avoid` for up to 100 of them. Package names are resolved to their GitHub repo through npm or PyPI. Curated repos get lifecycle, health, last push, license and healthier alternatives. Others get registry checks (deprecated, inactive, no release in two years) and are marked `not_in_collection`. Bus factor 1 is a note, not a verdict |
-| `get_repo` | One repo's metrics, risk verdict, most similar repos and the guides that cover it |
+| `get_repo` | One repo's metrics, risk verdict (for courses also a verdict as learning material), most similar repos and the guides that cover it |
 | `search_repos` | Keyword search with lifecycle, language and minimum-health filters |
 | `list_guides` | All field guides with category, summary and top tools |
 | `get_guide` | A guide's outline first, then one section at a time |

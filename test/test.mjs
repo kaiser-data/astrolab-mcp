@@ -39,6 +39,32 @@ ok('"Start with" tables count', parseTaskRankings('| If you want… | Start with
   ok('search_repos: "is a X" beats "uses X"', top === 'alibaba/zvec', top);
 }
 
+{
+  // Teaching material: a finished lecture is fine to learn from, and still a bad dependency.
+  const tool = (name) => TOOLS.find((t) => t.name === name);
+  const mk = (full_name, over) => ({ full_name, stars: 100, topics: [], description: 'x', language: 'Python', health: 60, bus_factor: 2, days_since_push: 5, license: 'MIT', archived: false, lifecycle: 'Mature', related: [], guides: ['learn'], ...over });
+  const quiet = { lifecycle: 'Abandoned', health: 3, days_since_push: 800 };
+  const picks = [{ name: 'a/lecture' }, { name: 'a/api-course' }, { name: 'a/no-license' }, { name: 'a/unlisted' }];
+  const idx = {
+    repos: [mk('a/lecture', quiet), mk('a/api-course', quiet), mk('a/no-license', { license: null }), mk('a/unlisted', quiet)],
+    guides: [
+      { slug: 'learn', title: 'Learn', summary: '', url: 'u', learning: { 'a/lecture': 'finished', 'a/api-course': 'evolving', 'a/no-license': 'evolving' } },
+      { slug: 'tools', title: 'Tools', summary: '', url: 'u' },
+    ],
+    tasks: [{ guide: 'learn', section: 's', task: 'understand tokenizers', picks }, { guide: 'tools', section: 's', task: 'deploy gateways', picks }],
+  };
+  const risks = async (task) => (await tool('find_tool').run(idx, null, { task })).rankings[0].picks.map((p) => p.risk).join();
+  const learn = await risks('understand tokenizers');
+  ok('find_tool: learning guide judges teaching material', learn === 'ok,caution,ok,avoid', learn);
+  const asTool = await risks('deploy gateways');
+  ok('find_tool: same repos stay strict in a tool guide', asTool === 'avoid,avoid,caution,avoid', asTool);
+  const g = await tool('get_repo').run(idx, null, { full_name: 'a/lecture' });
+  ok('get_repo: both verdicts', g.risk.verdict === 'avoid' && g.as_learning_material?.verdict === 'ok' && /finished/i.test(g.as_learning_material.note));
+  ok('get_repo: no learning verdict for other repos', !('as_learning_material' in await tool('get_repo').run(idx, null, { full_name: 'a/unlisted' })));
+  const d = await tool('check_dependencies').run(idx, null, { repos: ['a/lecture'] }, {});
+  ok('check_dependencies: stays strict', d.results[0].status === 'avoid', d.results[0].status);
+}
+
 ok('word forms share a stem', stem('tune') === stem('tuning') && stem('orchestrate') === stem('orchestration') && stem('extract') === stem('extraction'));
 ok('abbreviations match their long form', terms('speech recognition').has('stt') && terms('On-device STT').has('stt'));
 const healthy = { lifecycle: 'Hot', health: 80, bus_factor: 1, days_since_push: 2, license: 'MIT' };
