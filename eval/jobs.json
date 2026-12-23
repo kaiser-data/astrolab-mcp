@@ -1,0 +1,15 @@
+{
+  "covered": "the entries of test/questions.json heldout that have want or guide",
+  "uncovered": [
+    "background job queue for Node.js",
+    "generate PDFs from HTML",
+    "templates for transactional emails",
+    "full-text search for an online shop",
+    "drag and drop in a web app",
+    "form validation in TypeScript",
+    "resize images on a server",
+    "translate a React app into several languages",
+    "parse and format dates in JavaScript",
+    "database migrations for Postgres"
+  ]
+}

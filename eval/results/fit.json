@@ -1,0 +1,289 @@
+{
+ "background job queue for Node.js": {
+  "graphile/worker": 2,
+  "hatchet-dev/hatchet": 2,
+  "taskforcesh/bullmq": 2,
+  "temporalio/temporal": 1,
+  "timgit/pg-boss": 2,
+  "triggerdotdev/trigger.dev": 2
+ },
+ "background music for a video": {
+  "ace-music/ace-music-v1-flash": 1,
+  "ace-music/ace-step": 1,
+  "ace-music/ace-step-1.5": 1,
+  "facebookresearch/audiocraft": 2,
+  "ffmpeg/ffmpeg": 1,
+  "haoheliu/audioldm": 1,
+  "harry0703/moneyprinterturbo": 1,
+  "heartmula/heartlib": 1,
+  "kajisho5/ffmpeg-skill": 1,
+  "orkas-ai/orkas-videostudio": 1,
+  "riffusion/riffusion-hobby": 1,
+  "shmuelronen/dj_videoaudiomixer": 2,
+  "stability-ai/stable-audio-3": 2,
+  "stability-ai/stable-audio-tools": 1,
+  "tensorsofthewall/vidtune": 2,
+  "theapache64/lofify": 2,
+  "wordpress/openverse": 1,
+  "zulko/moviepy": 1
+ },
+ "blur faces in photos": {
+  "ageitgey/face_recognition": 1,
+  "airscholar/face-anonymizer": 2,
+  "animikhaich/openvino-real-time-face-anonymizer": 1,
+  "asmaamirkhan/blurryfaces": 2,
+  "data-privacy-stack/presidio": 0,
+  "deepinsight/insightface": 1,
+  "google-ai-edge/mediapipe": 1,
+  "opencv/opencv": 1,
+  "orb-hd/deface": 2,
+  "roboflow/supervision": 1,
+  "serengil/deepface": 1,
+  "vframeio/dface": 2
+ },
+ "clone a voice": {
+  "coqui-ai/tts": 2,
+  "debpalash/voicestudio": 2,
+  "idiap/coqui-ai-tts": 2,
+  "jamiepine/voicebox": 2,
+  "myshell-ai/openvoice": 2,
+  "openbmb/voxcpm": 2,
+  "resemble-ai/chatterbox": 2,
+  "rvc-boss/gpt-sovits": 2,
+  "rvc-project/retrieval-based-voice-conversion-webui": 2,
+  "swivid/f5-tts": 2
+ },
+ "convert Word files to text": {
+  "ankushshah89/python-docx2txt": 2,
+  "apache/tika": 2,
+  "docling-project/docling": 2,
+  "jgm/pandoc": 2,
+  "microsoft/markitdown": 2,
+  "mwilliamson/mammoth.js": 2,
+  "mwilliamson/python-mammoth": 2,
+  "python-openxml/python-docx": 1,
+  "xberg-io/xberg": 2
+ },
+ "database migrations for Postgres": {
+  "amacneil/dbmate": 2,
+  "ariga/atlas": 2,
+  "flyway/flyway": 2,
+  "golang-migrate/migrate": 2,
+  "liquibase/liquibase": 2,
+  "pressly/goose": 2,
+  "sqlalchemy/alembic": 2,
+  "supabase/cli": 2,
+  "xataio/pgroll": 2
+ },
+ "detect hallucinations": {
+  "cisco-open/polygraphllm": 2,
+  "confident-ai/deepeval": 2,
+  "cvs-health/uqlm": 2,
+  "krlabsorg/lettucedetect": 2,
+  "potsawee/selfcheckgpt": 2,
+  "truera/trulens": 2,
+  "vectara/hallucination-leaderboard": 0,
+  "vibrantlabsai/ragas": 2,
+  "ybakman/truthtorchlm": 2
+ },
+ "drag and drop in a web app": {
+  "atlassian/pragmatic-drag-and-drop": 2,
+  "clauderic/dnd-kit": 2,
+  "hello-pangea/dnd": 2,
+  "react-dnd/react-dnd": 2,
+  "sortablejs/sortable": 2,
+  "transloadit/uppy": 1
+ },
+ "end-to-end tests for my web app": {
+  "antiwork/shortest": 2,
+  "cypress-io/cypress": 2,
+  "microsoft/playwright": 2,
+  "seleniumhq/selenium": 2,
+  "webdriverio/webdriverio": 2
+ },
+ "expose a FastAPI service as MCP": {
+  "ibm/mcp-context-forge": 1,
+  "modelcontextprotocol/python-sdk": 1,
+  "prefecthq/fastmcp": 2,
+  "tadata-org/fastapi_mcp": 2
+ },
+ "fake test data for a demo": {
+  "bchavez/bogus": 2,
+  "bxcodec/faker": 2,
+  "datafaker-net/datafaker": 2,
+  "faker-js/faker": 2,
+  "fakerphp/faker": 2,
+  "joke2k/faker": 2,
+  "lk-geimfari/mimesis": 2,
+  "mockoon/mockoon": 1,
+  "mostly-ai/mostlyai": 1,
+  "sdv-dev/sdv": 1
+ },
+ "find vulnerable dependencies": {
+  "anchore/grype": 2,
+  "anchore/syft": 1,
+  "aquasecurity/trivy": 2,
+  "dependency-check/dependencycheck": 2,
+  "google/osv-scanner": 2,
+  "semgrep/semgrep": 0
+ },
+ "form validation in TypeScript": {
+  "arktypeio/arktype": 2,
+  "colinhacks/zod": 2,
+  "jquense/yup": 2,
+  "open-circle/valibot": 2,
+  "react-hook-form/react-hook-form": 2,
+  "tanstack/form": 2
+ },
+ "full-text search for an online shop": {
+  "manticoresoftware/manticoresearch": 2,
+  "meilisearch/meilisearch": 2,
+  "opensearch-project/opensearch": 2,
+  "paradedb/paradedb": 2,
+  "typesense/typesense": 2
+ },
+ "generate 3D printable parts with code": {
+  "build123d/build123d": 2,
+  "cadquery/cadquery": 2,
+  "openscad/openscad": 2
+ },
+ "generate PDFs from HTML": {
+  "gotenberg/gotenberg": 2,
+  "kozea/weasyprint": 2,
+  "microsoft/playwright": 2,
+  "puppeteer/puppeteer": 2,
+  "pymupdf/pymupdf": 1,
+  "stirling-tools/stirling-pdf": 1
+ },
+ "make docker images smaller": {
+  "anchore/syft": 0,
+  "docker/skills": 1,
+  "googlecontainertools/distroless": 2,
+  "hadolint/hadolint": 1,
+  "mintoolkit/mint": 2,
+  "slimtoolkit/slim": 2,
+  "wagoodman/dive": 1
+ },
+ "monitoring and alerts for my server": {
+  "grafana/grafana": 2,
+  "henrygd/beszel": 2,
+  "louislam/uptime-kuma": 2,
+  "netdata/netdata": 2,
+  "nicolargo/glances": 1,
+  "prometheus/prometheus": 2
+ },
+ "parse and format dates in JavaScript": {
+  "date-fns/date-fns": 2,
+  "iamkun/dayjs": 2,
+  "moment/luxon": 2,
+  "moment/moment": 2
+ },
+ "read math formulas from research papers": {
+  "breezedeus/pix2text": 2,
+  "datalab-to/marker": 2,
+  "docling-project/docling": 2,
+  "facebookresearch/nougat": 2,
+  "lukas-blecher/latex-ocr": 2,
+  "opendatalab/mineru": 2,
+  "paddlepaddle/paddleocr": 2
+ },
+ "remember what a user said in earlier chats": {
+  "evermind-ai/everos": 2,
+  "getzep/graphiti": 2,
+  "letta-ai/letta": 2,
+  "mem0ai/mem0": 2,
+  "plastic-labs/honcho": 2,
+  "topoteretes/cognee": 2
+ },
+ "remove names from text before sending it to ChatGPT": {
+  "crp4222/privaite": 2,
+  "data-privacy-stack/presidio": 2,
+  "datafog/datafog-python": 2,
+  "deepset-ai/haystack": 0,
+  "leapbeyond/scrubadub": 2,
+  "mingrammer/flog": 0,
+  "nvidia-nemo/anonymizer": 2,
+  "philterd/philter": 2,
+  "protectai/llm-guard": 2,
+  "rizzo-ai-academy/rizzo-pii": 2,
+  "urchade/gliner": 1
+ },
+ "resize images on a server": {
+  "awxkee/pic-scale": 2,
+  "cshum/imagor": 2,
+  "h2non/imaginary": 2,
+  "imgproxy/imgproxy": 2,
+  "libvips/libvips": 2,
+  "lovell/sharp": 2,
+  "sixlabors/imagesharp": 2,
+  "thumbor/thumbor": 2
+ },
+ "show data on a map": {
+  "apache/echarts": 2,
+  "keplergl/kepler.gl": 2,
+  "leaflet/leaflet": 2,
+  "maplibre/maplibre-gl-js": 2,
+  "opengeos/geolibre": 2,
+  "visgl/deck.gl": 2
+ },
+ "smart contract development": {
+  "apeworx/ape": 2,
+  "crytic/slither": 1,
+  "foundry-rs/foundry": 2,
+  "nomicfoundation/hardhat": 2,
+  "openzeppelin/openzeppelin-contracts": 2,
+  "otter-sec/anchor": 2
+ },
+ "split documents into chunks": {
+  "docling-project/docling": 2,
+  "feyninc/chonkie": 2,
+  "langchain-ai/langchain": 2,
+  "run-llama/llama_index": 2,
+  "unstructured-io/unstructured": 2
+ },
+ "stock price charts": {
+  "apache/echarts": 2,
+  "apexcharts/apexcharts.js": 2,
+  "chartjs/chartjs-chart-financial": 2,
+  "highcharts/highcharts": 2,
+  "jones2000/hqchart": 2,
+  "klinecharts/klinechart": 2,
+  "matplotlib/mplfinance": 2,
+  "plotly/plotly.js": 2,
+  "tradingview/lightweight-charts": 2
+ },
+ "templates for transactional emails": {
+  "activecampaign/postmark-templates": 2,
+  "knadh/listmonk": 1,
+  "maizzle/framework": 2,
+  "mjmlio/mjml": 2,
+  "resend/react-email": 2,
+  "unlayer/react-email-editor": 2,
+  "useplunk/plunk": 1
+ },
+ "terraform alternative": {
+  "crossplane/crossplane": 2,
+  "opentofu/opentofu": 2,
+  "pulumi/pulumi": 2
+ },
+ "train a LoRA on one GPU": {
+  "axolotl-ai-cloud/axolotl": 2,
+  "hiyouga/llamafactory": 2,
+  "huggingface/peft": 2,
+  "kohya-ss/sd-scripts": 2,
+  "unslothai/unsloth": 2
+ },
+ "transcribe meetings locally": {
+  "ggml-org/whisper.cpp": 1,
+  "m-bain/whisperx": 2,
+  "rishikanthc/scriberr": 2,
+  "systran/faster-whisper": 1,
+  "zackriya-solutions/meetily": 2
+ },
+ "translate a React app into several languages": {
+  "formatjs/formatjs": 2,
+  "i18next/react-i18next": 2,
+  "lingui/js-lingui": 2,
+  "tolgee/tolgee-platform": 2
+ }
+}
