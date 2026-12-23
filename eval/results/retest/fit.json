@@ -1,0 +1,187 @@
+{
+ "back up a Postgres database": {
+  "enterprisedb/barman": 2,
+  "pgbackrest/pgbackrest": 2,
+  "wal-g/wal-g": 2
+ },
+ "batch-transcribe a backlog of recordings on my own server": {
+  "attevon-llc/opentranscribe": 2,
+  "ggml-org/whisper.cpp": 2,
+  "m-bain/whisperx": 2,
+  "pluja/anysub": 2,
+  "rishikanthc/scriberr": 2,
+  "systran/faster-whisper": 2
+ },
+ "build a fully bespoke, one-of-a-kind data visualization": {
+  "airbnb/visx": 2,
+  "antvis/g2": 1,
+  "d3/d3": 2,
+  "mrdoob/three.js": 1,
+  "observablehq/plot": 1,
+  "processing/p5.js": 1,
+  "vega/vega": 1
+ },
+ "calendar component for React": {
+  "bigcalendar/react-big-calendar": 2,
+  "fullcalendar/fullcalendar": 2,
+  "gpbl/react-day-picker": 2,
+  "schedule-x/schedule-x": 2
+ },
+ "collect logs and traces": {
+  "clickhouse/clickstack": 2,
+  "grafana/alloy": 2,
+  "grafana/loki": 1,
+  "jaegertracing/jaeger": 1,
+  "open-telemetry/opentelemetry-collector": 2,
+  "openobserve/openobserve": 2,
+  "signoz/signoz": 2,
+  "vectordotdev/vector": 1
+ },
+ "command-line argument parsing in Python": {
+  "ewels/rich-click": 1,
+  "fastapi/typer": 2,
+  "google/python-fire": 2,
+  "pallets/click": 2,
+  "python/cpython": 1
+ },
+ "compress images in the browser": {
+  "donaldcwl/browser-image-compression": 2,
+  "fengyuanchen/compressorjs": 2,
+  "googlechromelabs/squoosh": 2,
+  "jamsinclair/jsquash": 2,
+  "joye61/pic-smaller": 2
+ },
+ "documentation pages from an OpenAPI file": {
+  "paloaltonetworks/docusaurus-openapi-docs": 2,
+  "redocly/redoc": 2,
+  "redocly/redocly-cli": 2,
+  "scalar/scalar": 2,
+  "swagger-api/swagger-ui": 2
+ },
+ "draw charts from a Go or C++ service without a browser": {
+  "alandefreitas/matplotplusplus": 2,
+  "gonum/gonum": 0,
+  "gonum/plot": 2,
+  "matplotlib/matplotlib": 1,
+  "vega/vl-convert": 1,
+  "vicanso/go-charts": 2,
+  "wcharczuk/go-chart": 2
+ },
+ "feature flags": {
+  "flagsmith/flagsmith": 2,
+  "flipt-io/flipt": 2,
+  "growthbook/growthbook": 2,
+  "posthog/posthog": 2,
+  "unleash/unleash": 2
+ },
+ "find secrets that coding agents already leaked": {
+  "affaan-m/agentshield": 1,
+  "aggib/stroq": 2,
+  "aquasecurity/trivy": 1,
+  "gitleaks/gitleaks": 1,
+  "trufflesecurity/trufflehog": 1,
+  "yelp/detect-secrets": 1
+ },
+ "find the themes across a large set of documents": {
+  "bab2min/tomotopy": 2,
+  "ddangelov/top2vec": 2,
+  "docling-project/docling": 0,
+  "facebookresearch/faiss": 1,
+  "falkordb/graphrag-sdk": 1,
+  "hkuds/lightrag": 1,
+  "maartengr/bertopic": 2,
+  "microsoft/graphrag": 2,
+  "neuml/txtai": 1,
+  "piskvorky/gensim": 2
+ },
+ "generate QR codes": {
+  "heuer/segno": 2,
+  "lincolnloop/python-qrcode": 2,
+  "nayuki/qr-code-generator": 2,
+  "sec-ant/zxing-wasm": 2,
+  "skip2/go-qrcode": 2,
+  "soldair/node-qrcode": 2,
+  "zxing-cpp/zxing-cpp": 2,
+  "zxing/zxing": 2
+ },
+ "give agents access to a database": {
+  "bytebase/dbhub": 2,
+  "canner/wrenai": 2,
+  "crystaldba/postgres-mcp": 2,
+  "googleapis/mcp-toolbox": 2,
+  "modelcontextprotocol/servers": 1,
+  "prefecthq/fastmcp": 1,
+  "supabase/mcp": 2,
+  "t8y2/dbx": 2
+ },
+ "know what is running on my machines": {
+  "aquasecurity/trivy": 1,
+  "fleetdm/fleet": 2,
+  "netdata/netdata": 1,
+  "osquery/osquery": 2,
+  "prometheus/prometheus": 1,
+  "wazuh/wazuh": 2
+ },
+ "load test an API": {
+  "apache/jmeter": 2,
+  "gatling/gatling": 2,
+  "grafana/k6": 2,
+  "hatoo/oha": 2,
+  "locustio/locust": 2,
+  "tsenart/vegeta": 2
+ },
+ "mock HTTP APIs in tests": {
+  "mswjs/msw": 2,
+  "nock/nock": 2,
+  "wiremock/wiremock": 2
+ },
+ "password manager for a small team": {
+  "bitwarden/server": 2,
+  "dani-garcia/vaultwarden": 2,
+  "passbolt/passbolt_api": 2
+ },
+ "rate limiting for a Node.js API": {
+  "animir/node-rate-limiter-flexible": 2,
+  "express-rate-limit/express-rate-limit": 2,
+  "fastify/fastify-rate-limit": 2
+ },
+ "run apps on Kubernetes with git as the source of truth": {
+  "akuity/kargo": 1,
+  "argoproj/argo-cd": 2,
+  "fluxcd/flux2": 2,
+  "helm/helm": 1,
+  "rancher/fleet": 2
+ },
+ "runtime guardrails for an LLM app": {
+  "berriai/litellm": 1,
+  "guardrails-ai/guardrails": 2,
+  "katanemo/plano": 1,
+  "maximhq/bifrost": 0,
+  "nvidia-nemo/guardrails": 2,
+  "protectai/llm-guard": 2
+ },
+ "send push notifications to a mobile app": {
+  "appleboy/gorush": 2,
+  "appwrite/appwrite": 2,
+  "binwiederhier/ntfy": 1,
+  "firebase/firebase-admin-node": 2,
+  "gotify/server": 1,
+  "novuhq/novu": 2
+ },
+ "turn personal notes into a graph an agent can use": {
+  "basicmachines-co/basic-memory": 2,
+  "getzep/graphiti": 2,
+  "hkuds/lightrag": 2,
+  "iwe-org/iwe": 2,
+  "mem0ai/mem0": 1,
+  "microsoft/graphrag": 2,
+  "shaneholloman/mcp-knowledge-graph": 1,
+  "topoteretes/cognee": 2
+ },
+ "vet an agent skill or MCP server before installing it": {
+  "cisco-ai-defense/mcp-scanner": 2,
+  "cisco-ai-defense/skill-scanner": 2,
+  "nvidia/skillspector": 2,
+  "snyk/agent-scan": 2
+ }
+}

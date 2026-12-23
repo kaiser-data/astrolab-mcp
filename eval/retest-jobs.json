@@ -1,0 +1,45 @@
+{
+  "dev": {
+    "weak": [
+      "find vulnerable dependencies",
+      "fake test data for a demo",
+      "monitoring and alerts for my server",
+      "make docker images smaller",
+      "generate PDFs from HTML",
+      "templates for transactional emails",
+      "background music for a video",
+      "blur faces in photos",
+      "expose a FastAPI service as MCP"
+    ]
+  },
+  "fresh": {
+    "covered": [
+      "turn personal notes into a graph an agent can use",
+      "find secrets that coding agents already leaked",
+      "runtime guardrails for an LLM app",
+      "draw charts from a Go or C++ service without a browser",
+      "know what is running on my machines",
+      "batch-transcribe a backlog of recordings on my own server",
+      "find the themes across a large set of documents",
+      "build a fully bespoke, one-of-a-kind data visualization",
+      "give agents access to a database",
+      "collect logs and traces",
+      "vet an agent skill or MCP server before installing it",
+      "run apps on Kubernetes with git as the source of truth"
+    ],
+    "uncovered": [
+      "password manager for a small team",
+      "send push notifications to a mobile app",
+      "feature flags",
+      "back up a Postgres database",
+      "rate limiting for a Node.js API",
+      "generate QR codes",
+      "load test an API",
+      "mock HTTP APIs in tests",
+      "calendar component for React",
+      "documentation pages from an OpenAPI file",
+      "compress images in the browser",
+      "command-line argument parsing in Python"
+    ]
+  }
+}
