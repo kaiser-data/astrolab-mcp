@@ -65,6 +65,17 @@ ok('"Start with" tables count', parseTaskRankings('| If you want… | Start with
   ok('check_dependencies: stays strict', d.results[0].status === 'avoid', d.results[0].status);
 }
 
+{
+  // Rankings only know the collection. Agents padded shortlists with repos that do another job
+  // (eval/RESULTS.md), so every ranked answer has to say it is not the whole field.
+  const find = TOOLS.find((t) => t.name === 'find_tool');
+  const idx = { repos: [], guides: [{ slug: 'g', title: 'G', summary: '', url: 'u' }], tasks: [{ guide: 'g', section: 's', task: 'deploy gateways', picks: [{ name: 'a/b' }] }] };
+  const hit = await find.run(idx, null, { task: 'deploy gateways' });
+  ok('find_tool: ranked answers say the list is open', /not vetted/i.test(hit.scope || '') && Object.keys(hit).indexOf('scope') < Object.keys(hit).indexOf('rankings'));
+  const miss = await find.run(idx, null, { task: 'quantum circuits' });
+  ok('find_tool: no match sends the agent to its own knowledge', !miss.scope && /own knowledge/i.test(miss.hint));
+}
+
 ok('word forms share a stem', stem('tune') === stem('tuning') && stem('orchestrate') === stem('orchestration') && stem('extract') === stem('extraction'));
 ok('abbreviations match their long form', terms('speech recognition').has('stt') && terms('On-device STT').has('stt'));
 const healthy = { lifecycle: 'Hot', health: 80, bus_factor: 1, days_since_push: 2, license: 'MIT' };

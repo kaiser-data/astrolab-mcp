@@ -579,6 +579,10 @@ function matcher(index) {
   return m;
 }
 
+// Agents treat a ranking as the whole field and fill a shortlist with it, even when a
+// pick does a different job and they know a better tool.
+const SCOPE = 'These rankings only cover repos in Astrolab\'s collection, so standard tools for this job can be missing. Second and third picks often complement the first instead of doing the same job: read each "why", and recommend a pick only if it does this job itself. Fill the remaining places with well-known, maintained projects you know, marked as not vetted by Astrolab.';
+
 function findTool(index, { task, limit = 5 }) {
   const q = [...terms(task)];
   if (!q.length) throw new Error('task needs at least one meaningful word');
@@ -621,6 +625,7 @@ function findTool(index, { task, limit = 5 }) {
 
   return {
     task,
+    ...(rows.length ? { scope: SCOPE } : {}),
     rankings: rows.slice(0, n).map((row) => ({
       task: row.task,
       guide: row.guide,
@@ -639,7 +644,7 @@ function hintFor(index, rows, matchingGuides) {
   if (!rows.length) {
     // The caller is a language model: it can judge from the titles what word matching missed.
     return {
-      hint: 'No ranked task matched these words. If a guide below covers the topic, read it with get_guide (try section "task rankings" or "which one"), or call find_tool again with the usual technical term. Otherwise try search_repos. If nothing fits, Astrolab does not cover this.',
+      hint: 'No ranked task matched these words. If a guide below covers the topic, read it with get_guide (try section "task rankings" or "which one"), or call find_tool again with the usual technical term. Otherwise try search_repos. If nothing fits, Astrolab does not cover this: answer from your own knowledge and say so.',
       all_guides: Object.fromEntries(index.guides.map((g) => [g.slug, g.title])),
     };
   }
@@ -784,6 +789,6 @@ export function instructionsFor(index) {
   return `Astrolab: ${c.repos.toLocaleString('en-US')} hand-curated open-source GitHub repos with health and lifecycle scores, a similarity graph and ${c.guides} field guides (${c.tasks} ranked tasks). Data as of ${String(index.computed_at).slice(0, 10)}.
 - Picking a library or tool: find_tool first, then get_guide for the reasoning.
 - Adding dependencies: check_dependencies on the list; report "caution"/"avoid" flags to the user.
-- Not in the collection means "not vetted here", not "bad".
+- Not in the collection means "not vetted here", not "bad". The collection is not complete: never fill a shortlist with repos that do a different job. Add well-known, maintained projects you know instead, and say they are not vetted here.
 Cite the guide_url or repo url you relied on.`;
 }
