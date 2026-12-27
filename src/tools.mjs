@@ -93,9 +93,18 @@ export function parseTaskRankings(md) {
             for (const name of ticks) picks.push({ name });
             continue;
           }
-          const name = stripMd(ticks.length ? ticks[0] : part.split(/[:—(]/)[0]);
+          const plain = stripMd(part);
+          const name = ticks.length ? ticks[0] : plain.split(/[:—(]/)[0].trim();
           if (!name || name.length > 60 || /^(nothing|none|n\/a)\b/i.test(name)) continue;
-          const why = stripMd(ticks.length ? part.replace(`\`${ticks[0]}\``, '') : part.slice(name.length)).replace(/^[\s:—–-]+/, '');
+          // The reason must be about this pick:
+          //   "`x`: fast"                          → what follows the name
+          //   "Zilliz ($4) — or `x` embedded"      → the same; the first half is another product
+          //   "move detail into `x`-style skills"  → the whole sentence
+          const at = ticks.length ? part.indexOf(`\`${name}\``) : 0;
+          const before = ticks.length ? stripMd(part.slice(0, at)) : '';
+          const after = (ticks.length ? stripMd(part.slice(at + name.length + 2)) : plain.slice(name.length)).replace(/^[\s:—–-]+/, '');
+          let why = before && !/\bor\b[^—–;]*$/i.test(before) ? plain : after;
+          if (/^(\/|or\b)/i.test(why)) why = ''; // "/ Chroma (embedded, $0)" names an alternative
           picks.push(why ? { name, why } : { name });
         }
       }
