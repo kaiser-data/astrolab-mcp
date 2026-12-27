@@ -25,6 +25,19 @@ ok('normalise URL', normaliseRepoRef('https://github.com/qdrant/qdrant.git') ===
 ok('normalise deep URL', normaliseRepoRef('https://github.com/a/b/tree/main/x?y=1') === 'a/b');
 const rows = parseTaskRankings('| Task | 🥇 First pick | 🥈 Second |\n|---|---|---|\n| **Do X** | `foo/bar`: fast | [baz/qux](https://x) |\n');
 ok('parses picks incl. links', rows[0]?.picks.map((p) => p.name).join(',') === 'foo/bar,baz/qux', JSON.stringify(rows));
+// A reason must belong to its own pick: these cells are from real guides.
+const pickOf = (cell) => parseTaskRankings(`| Layer | Pick |\n|---|---|\n| X | ${cell} |\n`)[0]?.picks[0];
+const reason = (cell, name, why) => { const p = pickOf(cell); ok(`reason of ${name}: ${why ?? 'none'}`, p?.name === name && p?.why === why, JSON.stringify(p)); };
+reason('Zilliz serverless ($4/1M vCU, scale-to-zero) — or `lancedb` embedded ($0)', 'lancedb', 'embedded ($0)');
+reason('Voyage voyage-4-lite / Jina v3 ($0.02/1M) — or local `bge` ($0)', 'bge', '($0)');
+reason('`lancedb` / Chroma (embedded, $0)', 'lancedb', undefined);
+reason('**Windows Terminal + WSL** — WSL is the platform', 'Windows Terminal + WSL', 'WSL is the platform');
+reason('**$0 / mo**', '$0 / mo', undefined);
+reason('`foo/bar`: fast', 'foo/bar', 'fast');
+reason('**`foo/bar`** — fast', 'foo/bar', 'fast');
+reason('shrink it; move detail into `foo/skills`-style skills', 'foo/skills', 'shrink it; move detail into foo/skills-style skills');
+reason('tmux `send-keys` — is the stable backend', 'send-keys', 'tmux send-keys — is the stable backend');
+reason('`foo/bar` + your own policy', 'foo/bar', '+ your own policy');
 ok('"Start with" tables count', parseTaskRankings('| If you want… | Start with | Why |\n|---|---|---|\n| RAG | `a/b` or `c/d` | ok |\n')[0]?.picks.length === 2);
 
 {
