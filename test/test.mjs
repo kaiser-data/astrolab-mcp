@@ -84,7 +84,7 @@ ok('"Start with" tables count', parseTaskRankings('| If you want… | Start with
   const find = TOOLS.find((t) => t.name === 'find_tool');
   const idx = { repos: [], guides: [{ slug: 'g', title: 'G', summary: '', url: 'u' }], tasks: [{ guide: 'g', section: 's', task: 'deploy gateways', picks: [{ name: 'a/b' }] }] };
   const hit = await find.run(idx, null, { task: 'deploy gateways' });
-  ok('find_tool: ranked answers say the list is open', /not vetted/i.test(hit.scope || '') && Object.keys(hit).indexOf('scope') < Object.keys(hit).indexOf('rankings'));
+  ok('find_tool: ranked answers say the list is open', /not scored/i.test(hit.scope || '') && Object.keys(hit).indexOf('scope') < Object.keys(hit).indexOf('rankings'));
   const miss = await find.run(idx, null, { task: 'quantum circuits' });
   ok('find_tool: no match sends the agent to its own knowledge', !miss.scope && /own knowledge/i.test(miss.hint));
 }

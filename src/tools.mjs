@@ -259,7 +259,7 @@ function getRepo(index, { full_name }) {
       found: false,
       query: full_name,
       did_you_mean: hit.candidates?.slice(0, 5) || [],
-      note: 'Not in the Astrolab collection. That means it was not vetted here, not that it is bad.',
+      note: 'Not in the Astrolab collection. That means it has no score here, not that it is bad.',
     };
   }
   const r = hit.repo;
@@ -482,7 +482,7 @@ async function liveRepoCheck(query, repo, registry, flags, extra, ctx, ecosystem
     ...(registry ? { registry } : {}),
     ...(github ? { github } : {}),
     flags: flags.map((f) => f[1]),
-    note: `Not curated in Astrolab${where ? `; checked live on ${where}` : '; no live check (set a GitHub token for one)'}${registry && !repo ? ' (no GitHub repo linked)' : ''}.`,
+    note: `Not in the Astrolab collection${where ? `; checked live on ${where}` : '; no live check (set a GitHub token for one)'}${registry && !repo ? ' (no GitHub repo linked)' : ''}.`,
     ...extra,
   };
 }
@@ -590,7 +590,7 @@ function matcher(index) {
 
 // Agents treat a ranking as the whole field and fill a shortlist with it, even when a
 // pick does a different job and they know a better tool.
-const SCOPE = 'These rankings only cover repos in Astrolab\'s collection, so standard tools for this job can be missing. Second and third picks often complement the first instead of doing the same job: read each "why", and recommend a pick only if it does this job itself. Fill the remaining places with well-known, maintained projects you know, marked as not vetted by Astrolab.';
+const SCOPE = 'These rankings only cover repos in Astrolab\'s collection, so standard tools for this job can be missing. Second and third picks often complement the first instead of doing the same job: read each "why", and recommend a pick only if it does this job itself. Fill the remaining places with well-known, maintained projects you know, marked as not scored by Astrolab.';
 
 function findTool(index, { task, limit = 5 }) {
   const q = [...terms(task)];
@@ -727,7 +727,7 @@ export const TOOLS = [
     name: 'check_dependencies',
     title: 'Check dependencies for maintenance risk',
     description:
-      'Verdict (ok / caution / avoid) for each dependency of a project. Pass manifest (the text of a package.json, requirements.txt or pyproject.toml) or repos (owner/name, GitHub URLs, or package names such as "react-dom", "@vitejs/plugin-react", "pypi:requests"). Package names are resolved to their GitHub repo via npm or PyPI. Curated repos get lifecycle, health, last push, license and healthier alternatives; others get registry checks (deprecated, inactive, no release in two years) and are marked not_in_collection. Bus factor 1 is a note, not a verdict.',
+      'Verdict (ok / caution / avoid) for each dependency of a project. Pass manifest (the text of a package.json, requirements.txt or pyproject.toml) or repos (owner/name, GitHub URLs, or package names such as "react-dom", "@vitejs/plugin-react", "pypi:requests"). Package names are resolved to their GitHub repo via npm or PyPI. Repos in the collection get lifecycle, health, last push, license and healthier alternatives; others get registry checks (deprecated, inactive, no release in two years) and are marked not_in_collection. Bus factor 1 is a note, not a verdict.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -795,9 +795,9 @@ for (const t of TOOLS) t.annotations = { title: t.title, ...readOnly };
 
 export function instructionsFor(index) {
   const c = index.counts;
-  return `Astrolab: ${c.repos.toLocaleString('en-US')} hand-curated open-source GitHub repos with health and lifecycle scores, a similarity graph and ${c.guides} field guides (${c.tasks} ranked tasks). Data as of ${String(index.computed_at).slice(0, 10)}.
+  return `Astrolab: ${c.repos.toLocaleString('en-US')} open-source GitHub repos, starred by one developer and scored for health and lifecycle, with a similarity graph and ${c.guides} field guides (${c.tasks} ranked tasks). Data as of ${String(index.computed_at).slice(0, 10)}.
 - Picking a library or tool: find_tool first, then get_guide for the reasoning.
 - Adding dependencies: check_dependencies on the list; report "caution"/"avoid" flags to the user.
-- Not in the collection means "not vetted here", not "bad". The collection is not complete: never fill a shortlist with repos that do a different job. Add well-known, maintained projects you know instead, and say they are not vetted here.
+- Not in the collection means "not scored here", not "bad". The collection is not complete: never fill a shortlist with repos that do a different job. Add well-known, maintained projects you know instead, and say they are not scored here.
 Cite the guide_url or repo url you relied on.`;
 }

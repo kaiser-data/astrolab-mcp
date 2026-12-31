@@ -1,7 +1,7 @@
 {
   "name": "astrolab-mcp",
   "version": "0.1.0",
-  "description": "MCP server for GitHub Astrolab: find the best open-source tool for a task and check dependencies for maintenance risk, from ~3,000 hand-curated repos and 37 field guides",
+  "description": "MCP server for GitHub Astrolab: find the best open-source tool for a task and check dependencies for maintenance risk, with health scores for 3,000+ GitHub repos and about 40 field guides",
   "type": "module",
   "bin": {
     "astrolab-mcp": "bin/astrolab-mcp.mjs"
